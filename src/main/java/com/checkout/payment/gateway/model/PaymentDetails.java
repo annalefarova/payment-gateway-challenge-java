@@ -25,7 +25,7 @@ public class PaymentDetails {
   private Year expiryYear;
   private String currency;
   private BigInteger amount;
-  private int cvv;
+  private Integer cvv;
   private boolean valid;
   PaymentStatus status;
   Collection<PaymentDetailsValidationError> validationErrors;
@@ -53,7 +53,7 @@ public class PaymentDetails {
 
   private void validatePaymentDetails(PostPaymentRequest request) {
     String VALID_CARD_NUMBER_PATTERN = "^\\d{14,19}$";
-    String VALID_AMOUNT_PATTERN = "^[1-9]\\d*$";
+    String VALID_AMOUNT_PATTERN = "^[1-9]\\d*$"; // should 0 be allowed?
     String VALID_CVV_PATTERN = "^\\d{3,4}$";
     valid = true;
 
@@ -93,18 +93,19 @@ public class PaymentDetails {
   }
 
   private void validateExpiryDate(Integer expiryMonth, Year expiryYear) {
-    boolean dateIsValid = true;
+    boolean skipFutureDataValidation = false;
     if (expiryMonth == null || expiryYear == null) {
-      dateIsValid = false;
+      valid = false;
+      skipFutureDataValidation = true;
       validationErrors.add(PaymentDetailsValidationError.MISSING_EXPIRY_MONTH_OR_YEAR);
       return;
     }
     if (expiryMonth < 1 || expiryMonth > 12) {
-      dateIsValid = false;
+      valid = false;
+      skipFutureDataValidation = true;
       validationErrors.add(PaymentDetailsValidationError.INVALID_EXPIRY_MONTH);
     }
-    if (!dateIsValid) {
-      valid = false;
+    if (skipFutureDataValidation) {
       return;
     }
     YearMonth inputDate = YearMonth.of(expiryYear.getValue(), expiryMonth);
