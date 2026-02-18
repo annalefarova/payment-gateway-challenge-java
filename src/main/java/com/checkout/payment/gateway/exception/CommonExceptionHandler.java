@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.client.HttpServerErrorException.ServiceUnavailable;
 
 @ControllerAdvice
 public class CommonExceptionHandler {
@@ -34,5 +35,16 @@ public class CommonExceptionHandler {
         ex.getMessage()
     );
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  @ExceptionHandler(ServiceUnavailable.class)
+  public ResponseEntity<ErrorResponse> handleIllegalArgument(ServiceUnavailable ex) {
+    LOG.error("Exception happened", ex);
+    ErrorResponse error = new ErrorResponse(
+        HttpStatus.SERVICE_UNAVAILABLE.value(),
+        PaymentProcessingError.EVENT_PROCESSING_ERROR.getName(),
+        ex.getMessage()
+    );
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
   }
 }
