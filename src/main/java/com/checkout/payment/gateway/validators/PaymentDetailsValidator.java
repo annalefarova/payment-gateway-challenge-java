@@ -10,6 +10,16 @@ import java.util.Currency;
 
 public class PaymentDetailsValidator {
 
+  /**
+   * Validates the provided {@link PostPaymentRequest} for various payment details.
+   * Checks for null values, for card number format being between 14-19 numeric characters long,
+   * for currency code being a valid ISO currency code 3 characters long,
+   * for amount being positive number, for cvv format being between 3-4 numeric characters long.
+   *
+   * @param request The {@link PostPaymentRequest} containing the payment details to validate.
+   * @return A {@link Collection} of {@link PaymentDetailsValidationError}s found during validation.
+   *         If the collection is empty, the request is considered valid.
+   */
   public static Collection<PaymentDetailsValidationError> validatePaymentDetails(PostPaymentRequest request) {
     Collection<PaymentDetailsValidationError> validationErrors = new ArrayList<>();
     String VALID_CARD_NUMBER_PATTERN = "^\\d{14,19}$";
@@ -45,18 +55,21 @@ public class PaymentDetailsValidator {
     return validationErrors;
   }
 
+  /**
+   * Validates the expiry month and year of a payment.
+   * Checks for null values, month range validity (1-12), and if the date is in the future.
+   *
+   * @param expiryMonth The expiry month as an Integer.
+   * @param expiryYear The expiry year as a {@link Year} object.
+   * @param validationErrors A {@link Collection} to which any validation errors will be added.
+   */
   private static void validateExpiryDate(Integer expiryMonth, Year expiryYear, Collection<PaymentDetailsValidationError> validationErrors) {
-    boolean skipFutureDataValidation = false;
     if (expiryMonth == null || expiryYear == null) {
-      skipFutureDataValidation = true;
       validationErrors.add(PaymentDetailsValidationError.MISSING_EXPIRY_MONTH_OR_YEAR);
       return;
     }
     if (expiryMonth < 1 || expiryMonth > 12) {
-      skipFutureDataValidation = true;
       validationErrors.add(PaymentDetailsValidationError.INVALID_EXPIRY_MONTH);
-    }
-    if (skipFutureDataValidation) {
       return;
     }
     YearMonth inputDate = YearMonth.of(expiryYear.getValue(), expiryMonth);
