@@ -12,7 +12,7 @@ public record PostPaymentBankRequest(
   BigInteger amount,
   Integer cvv
 ){
-  public static PostPaymentBankRequest of(PaymentDetails paymentDetails) {
-    return new PostPaymentBankRequest(paymentDetails.getCardNumber(), paymentDetails.getExpiryDate(), paymentDetails.getCurrency(), paymentDetails.getAmount(), paymentDetails.getCvv());
+  public static PostPaymentBankRequest of(PaymentDetails paymentDetails, Integer cvv) {
+    return new PostPaymentBankRequest(paymentDetails.getCardNumber(), paymentDetails.getExpiryDate(), paymentDetails.getCurrency(), paymentDetails.getAmount(), cvv);
   }
 }

@@ -21,7 +21,6 @@ public class PaymentDetails {
   private Year expiryYear;
   private String currency;
   private BigInteger amount;
-  private Integer cvv;
   private PaymentStatus status;
   Collection<PaymentDetailsValidationError> validationErrors;
 
@@ -33,7 +32,6 @@ public class PaymentDetails {
     this.expiryYear = request.getExpiryYear();
     this.currency = request.getCurrency();
     this.amount = request.getAmount();
-    this.cvv = request.getCvv();
     this.status = PaymentStatus.UNPROCESSED;
   }
 
