@@ -22,7 +22,7 @@ public class PaymentDetails {
   private String currency;
   private BigInteger amount;
   private PaymentStatus status;
-  Collection<PaymentDetailsValidationError> validationErrors;
+  private Collection<PaymentDetailsValidationError> validationErrors;
 
   public PaymentDetails(PostPaymentRequest request) throws IllegalArgumentException {
     this.id = UUID.randomUUID();

@@ -77,7 +77,7 @@ public class PaymentGatewayServiceTest {
   void whenPaymentWithIdExistThenCorrectPaymentIsReturned() {
     PaymentDetails paymentDetails = createSampleAuthorizedPaymentDetails();
 
-    when(paymentsRepository.get(any(UUID.class))).thenReturn(Optional.of(paymentDetails));
+    when(paymentsRepository.get(paymentDetails.getId())).thenReturn(Optional.of(paymentDetails));
 
     PaymentResponse response = paymentGatewayService.getPaymentById(paymentDetails.getId());
     assertEquals(paymentDetails.getId(), response.id());

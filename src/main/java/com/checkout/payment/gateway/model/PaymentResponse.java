@@ -4,7 +4,7 @@ import com.checkout.payment.gateway.enums.PaymentStatus;
 import java.math.BigInteger;
 import java.util.UUID;
 
-public record PaymentResponse(
+public record PaymentResponse (
     UUID id,
     PaymentStatus status,
     String cardNumberLastFour,

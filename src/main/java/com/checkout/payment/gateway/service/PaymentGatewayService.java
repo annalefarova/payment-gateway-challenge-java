@@ -50,8 +50,10 @@ public class PaymentGatewayService {
    */
   public PaymentResponse getPaymentById(UUID id) {
     LOG.debug("Requesting access to to payment with ID {}", id);
-    PaymentDetails paymentDetails = paymentsRepository.get(id).orElseThrow(() -> new EventProcessingException(
-        PaymentProcessingError.PAYMENT_NOT_FOUND_ERROR.getName(), HttpStatus.NOT_FOUND.value()));
+    PaymentDetails paymentDetails = paymentsRepository.get(id)
+        .orElseThrow(() -> new EventProcessingException(
+            PaymentProcessingError.PAYMENT_NOT_FOUND_ERROR.getName(), HttpStatus.NOT_FOUND.value())
+        );
     return PaymentResponse.of(paymentDetails);
   }
 
@@ -63,12 +65,13 @@ public class PaymentGatewayService {
    * @param paymentRequest The {@link PostPaymentRequest} containing the payment details.
    * @return A {@link PaymentResponse} indicating the outcome of the payment processing.
    * @throws IllegalArgumentException if the provided payment details fail internal validation.
-   * @throws org.springframework.web.client.HttpServerErrorException.ServiceUnavailable if bank simulator is not available.
+   * @throws org.springframework.web.client.HttpServerErrorException.ServiceUnavailable if bank
+   * simulator is not available.
    */
   public PaymentResponse processPayment(PostPaymentRequest paymentRequest) {
     PaymentDetails paymentDetails = new PaymentDetails(paymentRequest);
 
-    // reject the payment is the input is not valid
+    // reject the payment if the input is not valid, store rejected payment details
     if (!CollectionUtils.isEmpty(paymentDetails.getValidationErrors())) {
       paymentDetails.setStatus(PaymentStatus.REJECTED);
       paymentsRepository.add(paymentDetails);
