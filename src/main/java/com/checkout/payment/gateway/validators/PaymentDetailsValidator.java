@@ -7,6 +7,15 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Currency;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.INVALID_AMOUNT;
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.INVALID_CARD_NUMBER;
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.INVALID_CVV;
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.MISSING_AMOUNT;
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.MISSING_CARD_NUMBER;
+import static com.checkout.payment.gateway.enums.PaymentDetailsValidationError.MISSING_CVV;
 
 public class PaymentDetailsValidator {
 
@@ -22,30 +31,36 @@ public class PaymentDetailsValidator {
    */
   public static Collection<PaymentDetailsValidationError> validatePaymentDetails(PostPaymentRequest request) {
     Collection<PaymentDetailsValidationError> validationErrors = new ArrayList<>();
-    String VALID_CARD_NUMBER_PATTERN = "^\\d{14,19}$";
-    String VALID_AMOUNT_PATTERN = "^[1-9]\\d*$"; // should 0 be allowed?
-    String VALID_CVV_PATTERN = "^\\d{3,4}$";
+
+    Pattern VALID_CARD_NUMBER_PATTERN = Pattern.compile("^\\d{14,19}$");
+    Pattern VALID_AMOUNT_PATTERN = Pattern.compile("^[1-9]\\d*$"); // should 0 be allowed?
+    Pattern VALID_CVV_PATTERN = Pattern.compile("^\\d{3,4}$");
 
     validateExpiryDate(request.getExpiryMonth(), request.getExpiryYear(), validationErrors);
 
-    if (request.getCardNumber() == null) {
-      validationErrors.add(PaymentDetailsValidationError.MISSING_CARD_NUMBER);
-    }
-    if (request.getCardNumber() != null && !request.getCardNumber().matches(VALID_CARD_NUMBER_PATTERN)) {
-      validationErrors.add(PaymentDetailsValidationError.INVALID_CARD_NUMBER);
-    }
-    if (request.getAmount() == null) {
-      validationErrors.add(PaymentDetailsValidationError.MISSING_AMOUNT);
-    }
-    if (request.getAmount() != null && !request.getAmount().toString().matches(VALID_AMOUNT_PATTERN)) {
-      validationErrors.add(PaymentDetailsValidationError.INVALID_AMOUNT);
-    }
-    if (request.getCvv() == null) {
-      validationErrors.add(PaymentDetailsValidationError.MISSING_CVV);
-    }
-    if (request.getCvv() != null && !request.getCvv().toString().matches(VALID_CVV_PATTERN)) {
-      validationErrors.add(PaymentDetailsValidationError.INVALID_CVV);
-    }
+    Optional.ofNullable(request.getCardNumber())
+        .ifPresentOrElse(
+            card -> {
+              if (!VALID_CARD_NUMBER_PATTERN.matcher(card).matches()) validationErrors.add(INVALID_CARD_NUMBER);
+              },
+            () -> validationErrors.add(MISSING_CARD_NUMBER)
+        );
+
+    Optional.ofNullable(request.getAmount())
+        .ifPresentOrElse(
+            amount -> {
+              if (!VALID_AMOUNT_PATTERN.matcher(amount.toString()).matches()) validationErrors.add(INVALID_AMOUNT);
+            },
+            () -> validationErrors.add(MISSING_AMOUNT)
+        );
+
+    Optional.ofNullable(request.getCvv())
+        .ifPresentOrElse(
+            cvv -> {
+              if (!VALID_CVV_PATTERN.matcher(cvv.toString()).matches()) validationErrors.add(INVALID_CVV);
+            },
+            () -> validationErrors.add(MISSING_CVV)
+        );
 
     try {
       Currency.getInstance(request.getCurrency());

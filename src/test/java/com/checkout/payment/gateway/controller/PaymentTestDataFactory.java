@@ -106,20 +106,14 @@ public class PaymentTestDataFactory {
 
   static PaymentDetails createSampleAuthorizedPaymentDetails() {
     PostPaymentRequest paymentRequest = createSamplePaymentRequest();
-    PaymentDetails p = new PaymentDetails(paymentRequest);
+    PaymentDetails p = PaymentDetails.of(paymentRequest);
     p.setStatus(PaymentStatus.AUTHORIZED);
     return p;
   }
 
   static PaymentDetails createSampleAuthorizedPaymentDetails(PostPaymentRequest request) {
-    PaymentDetails p = new PaymentDetails(request);
+    PaymentDetails p = PaymentDetails.of(request);
     p.setStatus(PaymentStatus.AUTHORIZED);
-    return p;
-  }
-
-  static PaymentDetails createSamplePaymentDetailsInvalidMonth() {
-    PaymentDetails p = createSampleAuthorizedPaymentDetails();
-    p.setExpiryMonth(13);
     return p;
   }
 

@@ -65,3 +65,5 @@ The project uses JUnit 5 for testing. To run the test suite, execute the followi
 - Invalid input data for payment processing is still stored with "Rejected" status.
 - CVV is not getting stored along with payment details and only used to transfer payment data to the 
 bank simulator.
+- When the response body of the bank simulator is null currently it is treated as declined response,
+which might need further clarification.

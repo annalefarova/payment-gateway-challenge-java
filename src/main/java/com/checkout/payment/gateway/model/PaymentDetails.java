@@ -24,15 +24,29 @@ public class PaymentDetails {
   private PaymentStatus status;
   private Collection<PaymentDetailsValidationError> validationErrors;
 
-  public PaymentDetails(PostPaymentRequest request) throws IllegalArgumentException {
+  private PaymentDetails(String cardNumber, Integer expiryMonth, Year expiryYear, String currency,
+      BigInteger amount, Collection<PaymentDetailsValidationError> validationErrors) {
     this.id = UUID.randomUUID();
-    this.validationErrors = PaymentDetailsValidator.validatePaymentDetails(request);
-    this.cardNumber = request.getCardNumber();
-    this.expiryMonth = request.getExpiryMonth();
-    this.expiryYear = request.getExpiryYear();
-    this.currency = request.getCurrency();
-    this.amount = request.getAmount();
+    this.cardNumber = cardNumber;
+    this.expiryMonth = expiryMonth;
+    this.expiryYear = expiryYear;
+    this.currency = currency;
+    this.amount = amount;
     this.status = PaymentStatus.UNPROCESSED;
+    this.validationErrors = validationErrors;
+  }
+
+  public static PaymentDetails of(PostPaymentRequest request) throws IllegalArgumentException {
+    Collection<PaymentDetailsValidationError> validationErrors = PaymentDetailsValidator.validatePaymentDetails(request);
+    return new PaymentDetails(
+        request.getCardNumber(),
+        request.getExpiryMonth(),
+        request.getExpiryYear(),
+        request.getCurrency(),
+        request.getAmount(),
+        validationErrors
+    );
+
   }
 
   public String getExpiryDate() {

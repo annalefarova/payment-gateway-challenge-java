@@ -69,7 +69,7 @@ public class PaymentGatewayService {
    * simulator is not available.
    */
   public PaymentResponse processPayment(PostPaymentRequest paymentRequest) {
-    PaymentDetails paymentDetails = new PaymentDetails(paymentRequest);
+    PaymentDetails paymentDetails = PaymentDetails.of(paymentRequest);
 
     // reject the payment if the input is not valid, store rejected payment details
     if (!CollectionUtils.isEmpty(paymentDetails.getValidationErrors())) {
@@ -102,7 +102,7 @@ public class PaymentGatewayService {
       return PaymentResponse.of(paymentDetails);
 
     } catch (Exception e) {
-      LOG.error(e.getMessage());
+      LOG.error("An error occurred while processing the payment: " + e.getMessage());
       throw e;
     }
   }
